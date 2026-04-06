@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controller Config</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f4ff;
+      --surface: #ffffff;
+      --surface2: #f0efff;
+      --border: #e2e0ff;
+      --accent: #6157ff;
+      --accent2: #a78bfa;
+      --accent3: #f472b6;
+      --text: #1a1835;
+      --muted: #8b87b0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --sans: 'Outfit', sans-serif;
+      --mono: 'Space Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(circle at 20% 20%, #ede9fe 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, #fce7f3 0%, transparent 50%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    header { display: flex; align-items: center; gap: 14px; margin-bottom: 1.5rem; }
+    .logo {
+      width: 48px; height: 48px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; box-shadow: 0 4px 16px #6157ff33;
+    }
+    h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    .subtitle-head { font-size: 13px; color: var(--muted); margin-top: 2px; }
+ 
+    .status-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 10px 16px; margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px #6157ff0d;
+    }
+    .status-left { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: #d1d5db; }
+    .status-dot.connected { background: var(--success); animation: pulse 2s infinite; }
+    .status-dot.connecting { background: var(--warning); animation: pulse 0.8s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .bt-btn {
+      font-family: var(--sans); font-size: 12px; font-weight: 600;
+      padding: 6px 14px; border-radius: 8px; border: 1.5px solid var(--accent2);
+      background: var(--surface2); color: var(--accent); cursor: pointer;
+      transition: background 0.15s;
+    }
+    .bt-btn:hover { background: #e8e6ff; }
+    .bt-btn.disconnect { border-color: #fca5a5; color: var(--danger); background: #fff5f5; }
+ 
+    .notif {
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 500;
+      margin-bottom: 1rem; display: none; align-items: center; gap: 8px;
+    }
+    .notif.show { display: flex; }
+    .notif.success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .notif.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .notif.info { background: var(--surface2); color: var(--accent); border: 1.5px solid var(--border); }
+    .notif.warning { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
+ 
+    .section-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+    .controls-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 2rem; }
+ 
+    .card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 1.25rem 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      box-shadow: 0 2px 8px #6157ff0a;
+    }
+    .card:hover { border-color: var(--accent2); box-shadow: 0 4px 20px #6157ff18; transform: translateY(-2px); }
+    .card.duplicate { border-color: var(--danger) !important; box-shadow: 0 4px 20px #ef444420 !important; }
+ 
+    .knob-visual {
+      width: 54px; height: 54px; border-radius: 50%;
+      background: linear-gradient(145deg, #f0efff, #e8e6ff);
+      border: 2px solid var(--border); margin: 0 auto 4px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px #6157ff14; position: relative;
+    }
+    .knob-dot { width: 4px; height: 14px; background: linear-gradient(to bottom, var(--accent), var(--accent2)); border-radius: 2px; transform-origin: bottom center; position: absolute; }
+    .btn-visual {
+      width: 54px; height: 54px; border-radius: 50%;
+      background: linear-gradient(145deg, #fdf4ff, #fce7f3);
+      border: 2px solid #f5d0fe; margin: 0 auto 4px;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      cursor: pointer; transition: transform 0.1s;
+    }
+    .btn-visual:active { transform: scale(0.88); }
+    .icon-display { font-size: 22px; text-align: center; margin-bottom: 4px; transition: transform 0.2s; line-height: 1; }
+    .icon-display.pop { animation: iconpop 0.25s ease; }
+    @keyframes iconpop { 0%{transform:scale(1)} 50%{transform:scale(1.4)} 100%{transform:scale(1)} }
+    .control-label { font-size: 11px; font-weight: 600; color: var(--muted); text-align: center; margin-bottom: 10px; font-family: var(--mono); }
+ 
+    select {
+      width: 100%; background: var(--surface2); border: 1.5px solid var(--border);
+      border-radius: 10px; color: var(--text); font-family: var(--sans);
+      font-size: 12px; font-weight: 500; padding: 7px 28px 7px 10px;
+      cursor: pointer; outline: none; transition: border-color 0.2s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238b87b0'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+    }
+    select:hover, select:focus { border-color: var(--accent2); }
+    select.duplicate { border-color: var(--danger); }
+ 
+    .url-input {
+      width: 100%; margin-top: 6px;
+      background: var(--surface2); border: 1.5px solid var(--border);
+      border-radius: 10px; color: var(--text); font-family: var(--sans);
+      font-size: 11px; padding: 6px 10px; outline: none;
+      transition: border-color 0.2s; display: none;
+    }
+    .url-input:focus { border-color: var(--accent2); }
+    .url-input.visible { display: block; }
+ 
+    .duplicate-warn {
+      font-size: 10px; color: var(--danger); text-align: center;
+      margin-top: 4px; display: none; font-weight: 600;
+    }
+    .duplicate-warn.show { display: block; }
+ 
+    .divider { border: none; border-top: 1.5px solid var(--border); margin: 0 0 2rem; }
+ 
+    .preview-panel {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 1.25rem; margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px #6157ff0a;
+    }
+    .preview-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .preview-row:last-child { border-bottom: none; }
+    .preview-key { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .preview-val { display: flex; align-items: center; gap: 6px; }
+    .preview-badge { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 8px; background: var(--surface2); color: var(--accent); border: 1px solid var(--border); }
+    .preview-badge.btn-badge { background: #fdf4ff; color: #a21caf; border-color: #f5d0fe; }
+ 
+    .battery-panel {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .battery-icon { font-size: 28px; }
+    .battery-info { flex: 1; }
+    .battery-label { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-bottom: 6px; }
+    .battery-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .battery-fill { height: 100%; border-radius: 4px; transition: width 0.5s, background 0.5s; }
+    .battery-pct { font-size: 18px; font-weight: 700; color: var(--text); min-width: 48px; text-align: right; }
+ 
+    .save-btn {
+      width: 100%; padding: 15px; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      color: white; font-family: var(--sans); font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+      box-shadow: 0 4px 20px #6157ff40;
+    }
+    .save-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .save-btn:active { transform: scale(0.98); }
+    .save-btn.saved { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 4px 20px #10b98140; }
+    .save-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+ 
+    .footer { margin-top: 2rem; text-align: center; font-size: 12px; color: var(--muted); }
+    @media (max-width: 500px) { .controls-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="container">
+ 
+  <header>
+    <div class="logo">🎛️</div>
+    <div>
+      <h1>Controller Config</h1>
+      <div class="subtitle-head">Stel je bureau-controller in</div>
+    </div>
+  </header>
+ 
+  <div class="status-bar">
+    <div class="status-left">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Niet verbonden</span>
+    </div>
+    <button class="bt-btn" id="btBtn" onclick="toggleBluetooth()">Verbinden</button>
+  </div>
+ 
+  <div class="notif" id="notif"></div>
+ 
+  <div class="battery-panel" id="batteryPanel" style="display:none">
+    <div class="battery-icon" id="batteryIcon">🔋</div>
+    <div class="battery-info">
+      <div class="battery-label">BATTERIJ</div>
+      <div class="battery-bar"><div class="battery-fill" id="batteryFill" style="width:0%"></div></div>
+    </div>
+    <div class="battery-pct" id="batteryPct">--%</div>
+  </div>
+ 
+  <div class="section-title">Draaiknoppen</div>
+  <div class="controls-grid" id="pots-grid"></div>
+ 
+  <div class="section-title">Drukknoppen</div>
+  <div class="controls-grid" id="btns-grid"></div>
+ 
+  <hr class="divider" />
+ 
+  <div class="section-title">Jouw configuratie</div>
+  <div class="preview-panel" id="preview"></div>
+ 
+  <br />
+  <button class="save-btn" id="saveBtn" onclick="save()">
+    Opslaan &amp; versturen naar controller
+  </button>
+ 
+  <div class="footer">Gemaakt door jou ✦ alle rechten voorbehouden</div>
+ 
+</div>
+<script>
+  const potOptions = [
+    { val: 'volume_master', label: 'Master volume',    icon: '🔊' },
+    { val: 'volume_music',  label: 'Muziek volume',    icon: '🎵' },
+    { val: 'volume_game',   label: 'Game volume',      icon: '🎮' },
+    { val: 'volume_mic',    label: 'Microfoon volume', icon: '🎙️' },
+    { val: 'brightness',    label: 'Schermhelderheid', icon: '☀️' },
+    { val: 'scroll',        label: 'Scrollen',         icon: '📜' },
+    { val: 'zoom',          label: 'Zoom in/uit',      icon: '🔍' },
+  ];
+ 
+  const btnOptions = [
+    { val: 'mute_mic',     label: 'Microfoon muten',   icon: '🎙️', hasUrl: false },
+    { val: 'mute_master',  label: 'Alles muten',       icon: '🔇', hasUrl: false },
+    { val: 'play_pause',   label: 'Play / Pause',      icon: '⏯️', hasUrl: false },
+    { val: 'next_track',   label: 'Volgend nummer',    icon: '⏭️', hasUrl: false },
+    { val: 'screenshot',   label: 'Screenshot',        icon: '📸', hasUrl: false },
+    { val: 'copy',         label: 'Kopiëren (Ctrl+C)', icon: '📋', hasUrl: false },
+    { val: 'paste',        label: 'Plakken (Ctrl+V)',  icon: '📌', hasUrl: false },
+    { val: 'discord_mute', label: 'Discord muten',     icon: '💬', hasUrl: false },
+    { val: 'open_url',     label: 'Website openen',    icon: '🌐', hasUrl: true  },
+  ];
+ 
+  function loadSettings() {
+    try {
+      const s = localStorage.getItem('ctrl_settings');
+      if (s) return JSON.parse(s);
+    } catch(e) {}
+    return {
+      pots: ['volume_master', 'volume_game', 'volume_mic'],
+      btns: ['mute_mic', 'play_pause', 'screenshot'],
+      urls: ['', '', '']
+    };
+  }
+ 
+  function saveSettings() {
+    localStorage.setItem('ctrl_settings', JSON.stringify({ pots: potState, btns: btnState, urls: urlState }));
+  }
+ 
+  const settings = loadSettings();
+  const potState = settings.pots || ['volume_master', 'volume_game', 'volume_mic'];
+  const btnState = settings.btns || ['mute_mic', 'play_pause', 'screenshot'];
+  const urlState = settings.urls || ['', '', ''];
+  const knobAngles = [-40, 0, 40];
+ 
+  let btDevice = null, btCharacteristic = null, connected = false;
+ 
+  function getOption(options, val) {
+    return options.find(x => x.val === val) || options[0];
+  }
+ 
+  function hasDuplicates(state) {
+    return state.some((v, i) => state.indexOf(v) !== i);
+  }
+ 
+  function isDuplicateValue(state, val, idx) {
+    return state.some((v, i) => v === val && i !== idx);
+  }
+ 
+  function makePotSelect(idx) {
+    const val = potState[idx];
+    let s = `<select onchange="updatePot(${idx},this.value)" ${isDuplicateValue(potState, val, idx) ? 'class="duplicate"' : ''}>`;
+    potOptions.forEach(o => {
+      const disabled = isDuplicateValue(potState, o.val, idx) ? 'disabled style="color:#ccc"' : '';
+      s += `<option value="${o.val}" ${val === o.val ? 'selected' : ''} ${disabled}>${o.icon} ${o.label}</option>`;
+    });
+    return s + '</select>';
+  }
+ 
+  function makeBtnSelect(idx) {
+    const val = btnState[idx];
+    let s = `<select onchange="updateBtn(${idx},this.value)" ${isDuplicateValue(btnState, val, idx) ? 'class="duplicate"' : ''}>`;
+    btnOptions.forEach(o => {
+      const disabled = isDuplicateValue(btnState, o.val, idx) ? 'disabled style="color:#ccc"' : '';
+      s += `<option value="${o.val}" ${val === o.val ? 'selected' : ''} ${disabled}>${o.icon} ${o.label}</option>`;
+    });
+    return s + '</select>';
+  }
+ 
+  function renderPots() {
+    document.getElementById('pots-grid').innerHTML = potState.map((v, i) => {
+      const opt = getOption(potOptions, v);
+      const isDup = isDuplicateValue(potState, v, i);
+      return `<div class="card${isDup ? ' duplicate' : ''}">
+        <div class="knob-visual"><div class="knob-dot" style="transform:rotate(${knobAngles[i]}deg) translateY(-6px)"></div></div>
+        <div class="icon-display" id="pot-icon-${i}">${opt.icon}</div>
+        <div class="control-label">Draaiknop ${i+1}</div>
+        ${makePotSelect(i)}
+        ${isDup ? `<div class="duplicate-warn show">Al gebruikt!</div>` : '<div class="duplicate-warn"></div>'}
+      </div>`;
+    }).join('');
+  }
+ 
+  function renderBtns() {
+    document.getElementById('btns-grid').innerHTML = btnState.map((v, i) => {
+      const opt = getOption(btnOptions, v);
+      const isDup = isDuplicateValue(btnState, v, i);
+      const showUrl = v === 'open_url';
+      return `<div class="card${isDup ? ' duplicate' : ''}">
+        <div class="btn-visual" id="btn-icon-${i}">${opt.icon}</div>
+        <div class="control-label">Knop ${i+1}</div>
+        ${makeBtnSelect(i)}
+        <input type="text" class="url-input${showUrl ? ' visible' : ''}" id="url-${i}"
+          placeholder="https://google.com" value="${urlState[i] || ''}"
+          oninput="updateUrl(${i}, this.value)" />
+        ${isDup ? `<div class="duplicate-warn show">Al gebruikt!</div>` : '<div class="duplicate-warn"></div>'}
+      </div>`;
+    }).join('');
+  }
+ 
+  function renderPreview() {
+    let html = '';
+    potState.forEach((v, i) => {
+      const opt = getOption(potOptions, v);
+      html += `<div class="preview-row">
+        <span class="preview-key">Draaiknop ${i+1}</span>
+        <span class="preview-val"><span>${opt.icon}</span><span class="preview-badge">${opt.label}</span></span>
+      </div>`;
+    });
+    btnState.forEach((v, i) => {
+      const opt = getOption(btnOptions, v);
+      const urlText = v === 'open_url' && urlState[i] ? ` → ${urlState[i]}` : '';
+      html += `<div class="preview-row">
+        <span class="preview-key">Knop ${i+1}</span>
+        <span class="preview-val"><span>${opt.icon}</span><span class="preview-badge btn-badge">${opt.label}${urlText}</span></span>
+      </div>`;
+    });
+    document.getElementById('preview').innerHTML = html;
+  }
+ 
+  function popIcon(el) {
+    if (!el) return;
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+  }
+ 
+  function updatePot(idx, val) {
+    if (isDuplicateValue(potState, val, idx)) {
+      showNotif('warning', `Deze functie is al toegewezen aan een andere draaiknop!`);
+      document.getElementById('pots-grid').querySelectorAll('select')[idx].value = potState[idx];
+      return;
+    }
+    potState[idx] = val;
+    const opt = getOption(potOptions, val);
+    const el = document.getElementById(`pot-icon-${idx}`);
+    if (el) { el.textContent = opt.icon; popIcon(el); }
+    renderPots();
+    renderPreview();
+    markUnsaved();
+  }
+ 
+  function updateBtn(idx, val) {
+    if (isDuplicateValue(btnState, val, idx)) {
+      showNotif('warning', `Deze functie is al toegewezen aan een andere knop!`);
+      document.getElementById('btns-grid').querySelectorAll('select')[idx].value = btnState[idx];
+      return;
+    }
+    btnState[idx] = val;
+    const opt = getOption(btnOptions, val);
+    const el = document.getElementById(`btn-icon-${idx}`);
+    if (el) { el.textContent = opt.icon; popIcon(el); }
+    renderBtns();
+    renderPreview();
+    markUnsaved();
+  }
+ 
+  function updateUrl(idx, val) {
+    urlState[idx] = val;
+    renderPreview();
+    markUnsaved();
+  }
+ 
+  function markUnsaved() {
+    const btn = document.getElementById('saveBtn');
+    btn.classList.remove('saved');
+    btn.textContent = 'Opslaan & versturen naar controller';
+  }
+ 
+  // Bluetooth
+  async function toggleBluetooth() {
+    if (connected) disconnect(); else await connect();
+  }
+ 
+  async function connect() {
+    if (!navigator.bluetooth) {
+      showNotif('error', 'Gebruik Google Chrome — andere browsers ondersteunen Bluetooth niet.');
+      return;
+    }
+    try {
+      setStatus('connecting', 'Verbinden...');
+      btDevice = await navigator.bluetooth.requestDevice({
+        filters: [{ name: 'Controller' }],
+        optionalServices: ['0000ffe0-0000-1000-8000-00805f9b34fb']
+      });
+      btDevice.addEventListener('gattserverdisconnected', onDisconnected);
+      const server = await btDevice.gatt.connect();
+      const service = await server.getPrimaryService('0000ffe0-0000-1000-8000-00805f9b34fb');
+      btCharacteristic = await service.getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb');
+      await btCharacteristic.startNotifications();
+      btCharacteristic.addEventListener('characteristicvaluechanged', onDataReceived);
+      connected = true;
+      setStatus('connected', `Verbonden met ${btDevice.name}`);
+      document.getElementById('btBtn').textContent = 'Verbreken';
+      document.getElementById('btBtn').classList.add('disconnect');
+      document.getElementById('batteryPanel').style.display = 'flex';
+      showNotif('success', 'Verbonden! Instellingen worden geladen...');
+      await sendCommand('GET_CONFIG');
+    } catch(e) {
+      setStatus('', 'Niet verbonden');
+      showNotif('error', 'Verbinding mislukt. Zorg dat je controller aanstaat.');
+      btDevice = null;
+    }
+  }
+ 
+  function disconnect() {
+    if (btDevice && btDevice.gatt.connected) btDevice.gatt.disconnect();
+    onDisconnected();
+  }
+ 
+  function onDisconnected() {
+    connected = false; btDevice = null; btCharacteristic = null;
+    setStatus('', 'Niet verbonden');
+    document.getElementById('btBtn').textContent = 'Verbinden';
+    document.getElementById('btBtn').classList.remove('disconnect');
+    document.getElementById('batteryPanel').style.display = 'none';
+    showNotif('info', 'Verbinding verbroken. Instellingen lokaal bewaard.');
+  }
+ 
+  function onDataReceived(event) {
+    const value = new TextDecoder().decode(event.target.value).trim();
+    if (value.startsWith('BAT:')) updateBattery(parseInt(value.split(':')[1]));
+    if (value.startsWith('CONFIG:')) parseConfig(value.substring(7));
+  }
+ 
+  function parseConfig(str) {
+    const parts = str.split(',');
+    parts.forEach(p => {
+      const [key, ...rest] = p.split('=');
+      const val = rest.join('=');
+      if (key === 'POT1') potState[0] = val;
+      if (key === 'POT2') potState[1] = val;
+      if (key === 'POT3') potState[2] = val;
+      if (key === 'BTN1') btnState[0] = val;
+      if (key === 'BTN2') btnState[1] = val;
+      if (key === 'BTN3') btnState[2] = val;
+      if (key === 'URL1') urlState[0] = decodeURIComponent(val);
+      if (key === 'URL2') urlState[1] = decodeURIComponent(val);
+      if (key === 'URL3') urlState[2] = decodeURIComponent(val);
+    });
+    saveSettings();
+    renderPots(); renderBtns(); renderPreview();
+    showNotif('success', 'Instellingen geladen van controller!');
+  }
+ 
+  async function sendCommand(cmd) {
+    if (!btCharacteristic) return false;
+    try {
+      await btCharacteristic.writeValue(new TextEncoder().encode(cmd + '\n'));
+      return true;
+    } catch(e) { return false; }
+  }
+ 
+  function buildConfigString() {
+    return `SET_CONFIG:POT1=${potState[0]},POT2=${potState[1]},POT3=${potState[2]},BTN1=${btnState[0]},BTN2=${btnState[1]},BTN3=${btnState[2]},URL1=${encodeURIComponent(urlState[0]||'')},URL2=${encodeURIComponent(urlState[1]||'')},URL3=${encodeURIComponent(urlState[2]||'')}`;
+  }
+ 
+  async function save() {
+    // Controleer duplicaten
+    if (hasDuplicates(potState)) { showNotif('warning', 'Je hebt dezelfde functie twee keer bij draaiknoppen!'); return; }
+    if (hasDuplicates(btnState)) { showNotif('warning', 'Je hebt dezelfde functie twee keer bij knoppen!'); return; }
+ 
+    saveSettings();
+    const btn = document.getElementById('saveBtn');
+    if (connected) {
+      btn.disabled = true; btn.textContent = 'Versturen...';
+      const ok = await sendCommand(buildConfigString());
+      btn.disabled = false;
+      if (ok) {
+        btn.classList.add('saved'); btn.textContent = '✓ Opgeslagen op controller!';
+        showNotif('success', 'Opgeslagen op controller en lokaal bewaard!');
+      } else {
+        showNotif('error', 'Versturen mislukt. Lokaal wel bewaard.');
+        btn.textContent = 'Opslaan & versturen naar controller';
+      }
+    } else {
+      btn.classList.add('saved'); btn.textContent = '✓ Lokaal opgeslagen!';
+      showNotif('info', 'Niet verbonden — lokaal bewaard. Verbind om te versturen.');
+    }
+    setTimeout(() => { btn.classList.remove('saved'); btn.textContent = 'Opslaan & versturen naar controller'; }, 3000);
+  }
+ 
+  function updateBattery(pct) {
+    document.getElementById('batteryPct').textContent = pct + '%';
+    const fill = document.getElementById('batteryFill');
+    fill.style.width = pct + '%';
+    if (pct >= 95) { fill.style.background = '#10b981'; document.getElementById('batteryIcon').textContent = '🟢'; }
+    else if (pct > 60) { fill.style.background = '#10b981'; document.getElementById('batteryIcon').textContent = '🔋'; }
+    else if (pct > 30) { fill.style.background = '#f59e0b'; document.getElementById('batteryIcon').textContent = '🪫'; }
+    else { fill.style.background = '#ef4444'; document.getElementById('batteryIcon').textContent = '🪫'; }
+  }
+ 
+  function setStatus(state, text) {
+    const dot = document.getElementById('statusDot');
+    dot.className = 'status-dot' + (state ? ' ' + state : '');
+    document.getElementById('statusText').textContent = text;
+  }
+ 
+  function showNotif(type, msg) {
+    const el = document.getElementById('notif');
+    const icons = { success: '✓', error: '✕', info: 'ℹ', warning: '⚠' };
+    el.className = `notif show ${type}`;
+    el.innerHTML = `<span>${icons[type]}</span> ${msg}`;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 4000);
+  }
+ 
+  renderPots(); renderBtns(); renderPreview();
+</script>
+</body>
+</html>
+ 
